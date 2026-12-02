@@ -18,7 +18,7 @@ def trim_history(messages, max_messages=10):
     Keep only the last `max_messages` messages so the prompt can't grow forever.
     Right now every message is sent, so cost grows with every turn.
     """
-    return messages
+    return messages[-max_messages:]
 
 
 def get_answer(messages):
@@ -27,7 +27,7 @@ def get_answer(messages):
     The model is stateless: it only "remembers" what is inside `messages`.
     The system prompt is added on every call so the persona never gets lost.
     """
-    payload = [{"role": "system", "content": SYSTEM_PROMPT}] + trim_history(messages)
+    payload = [{"role": "system", "content": SYSTEM_PROMPT}] + trim_history(messages, max_messages=4)
     response = client.chat.completions.create(model=MODEL, messages=payload)
     usage = {
         "prompt_tokens": response.usage.prompt_tokens,
