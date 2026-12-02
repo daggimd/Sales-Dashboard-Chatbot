@@ -8,8 +8,7 @@ load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 MODEL = "gpt-4o-mini"
-TEMPERATURE = 0.7  # Task 3: try 0.0 and 1.2 and compare the bouquets you get
-
+TEMPERATURE = 0.7
 
 def get_answer(messages):
     """Return the assistant's reply. `messages` must already start with a system prompt."""
