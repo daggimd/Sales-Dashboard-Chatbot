@@ -32,8 +32,15 @@ QUESTIONS = {
 # Tell the model to return ONLY a JSON object with the keys in SLOTS,
 # list the allowed values for each key (use PIZZA_NAMES for "type"),
 # and say to use null when the customer didn't mention something.
-EXTRACTION_PROMPT = """TODO"""
-
+EXTRACTION_PROMPT = f"""You extract pizza order details from a customer's message.
+Return ONLY a JSON object with exactly these keys:
+- "type": one of {PIZZA_NAMES}. Map descriptions to the menu (e.g. "vegetable-heavy" -> "Veggie Delight").
+  Use null if no menu pizza is mentioned or if they ask for a pizza that is not on the menu.
+- "size": "small", "medium" or "large" (e.g. "big" -> "large").
+- "crust": "thin", "regular" or "pan" (e.g. "crispy" -> "thin", "deep dish" -> "pan").
+- "pickup_delivery": "pickup" or "delivery" (e.g. "bring it to my place" -> "delivery").
+- "time": short text like "7pm" or "7:30pm" (e.g. "seven tonight" -> "7pm"), or "ASAP".
+Use null for anything the message does not mention. Never guess."""
 
 # ---------------- Slot extraction ----------------
 def extract_slots_llm(text):
@@ -43,8 +50,17 @@ def extract_slots_llm(text):
     #   - response_format={"type": "json_object"}
     #   - a system message (EXTRACTION_PROMPT) and a user message (text)
     # then json.loads(...) the reply content and return validate(data).
-    raise NotImplementedError("TODO B2")
-
+    response = client.chat.completions.create(
+        model=MODEL,
+        temperature=0,                            # extraction must be consistent, not creative
+        response_format={"type": "json_object"},  # forces valid JSON back
+        messages=[
+            {"role": "system", "content": EXTRACTION_PROMPT},
+            {"role": "user", "content": text},
+        ],
+    )
+    data = json.loads(response.choices[0].message.content)
+    return validate(data)
 
 def extract_slots_regex(text):
     """Deterministic fallback: same idea as the Part A finite-state bot."""
@@ -69,12 +85,33 @@ def extract_slots_regex(text):
     return found
 
 
+ALLOWED = {
+    "type": PIZZA_NAMES,
+    "size": ["small", "medium", "large"],
+    "crust": ["thin", "regular", "pan"],
+    "pickup_delivery": ["pickup", "delivery"],
+}
+
+
 def validate(data):
     """Never trust model output blindly: keep only known keys with allowed values."""
-    # TODO B3: return a new dict that keeps only slots from SLOTS whose value is
-    # not None/"" and (for type, size, crust, pickup_delivery) is an allowed value.
-    # Try it: what happens if the model returns {"type": "Hawaiian"}?
-    return data
+    clean = {}
+    if not isinstance(data, dict):
+        return clean
+    for slot in SLOTS:                       # unknown keys (e.g. "toppings") are dropped
+        value = data.get(slot)
+        if value is None:
+            continue
+        value = str(value).strip()
+        if not value or value.lower() in ("null", "none"):
+            continue
+        if slot in ALLOWED:                  # must be one of the allowed values
+            match = next((a for a in ALLOWED[slot] if a.lower() == value.lower()), None)
+            if match is None:                # e.g. "Hawaiian", "extra-large" -> rejected
+                continue
+            value = match                    # store the exact spelling the code expects
+        clean[slot] = value
+    return clean
 
 
 def extract_slots(text):
