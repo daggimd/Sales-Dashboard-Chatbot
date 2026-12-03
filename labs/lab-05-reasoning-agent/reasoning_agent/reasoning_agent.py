@@ -208,8 +208,7 @@ class ReasoningAgent:
 
 Your approach:
 1. Break down the problem into logical steps
-2. Use the multiplication tool when you need to multiply numbers
-3. Show your reasoning clearly at each step
+2. Always use the tools (add, subtract, multiply, divide) for every calculation, even simple ones - never do arithmetic in your head3. Show your reasoning clearly at each step
 4. Provide a clear final answer
 
 When you have enough information to provide a final answer, state it clearly and concisely.

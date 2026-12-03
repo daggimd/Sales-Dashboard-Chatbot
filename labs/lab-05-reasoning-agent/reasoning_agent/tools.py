@@ -37,6 +37,22 @@ def multiply(a: float, b: float) -> float:
     """
     return a * b
 
+def add(a: float, b: float) -> float:
+    """Add two numbers and return the sum."""
+    return a + b
+
+
+def subtract(a: float, b: float) -> float:
+    """Subtract b from a and return the difference."""
+    return a - b
+
+
+def divide(a: float, b: float):
+    """Divide a by b. Returns an error string instead of crashing on b == 0,
+    so the model sees the problem and can explain it to the user."""
+    if b == 0:
+        return "Error: cannot divide by zero"
+    return a / b
 
 def get_tool_definitions() -> list:
     """
@@ -79,7 +95,55 @@ def get_tool_definitions() -> list:
                     "required": ["a", "b"]  # Both parameters are required
                 }
             }
+        },
+
+
+        {
+            "type": "function",
+            "function": {
+                "name": "add",
+                "description": "Add two numbers together",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "a": {"type": "number", "description": "First number"},
+                        "b": {"type": "number", "description": "Second number"}
+                    },
+                    "required": ["a", "b"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "subtract",
+                "description": "Subtract the second number from the first (a - b)",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "a": {"type": "number", "description": "Number to subtract from"},
+                        "b": {"type": "number", "description": "Number to subtract"}
+                    },
+                    "required": ["a", "b"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "divide",
+                "description": "Divide the first number by the second (a / b)",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "a": {"type": "number", "description": "Dividend (number being divided)"},
+                        "b": {"type": "number", "description": "Divisor (number to divide by)"}
+                    },
+                    "required": ["a", "b"]
+                }
+            }
         }
+
     ]
 
 
@@ -120,6 +184,15 @@ def execute_tool(tool_name: str, tool_input: dict) -> str:
         
         # Return result as string (model will see this as text)
         return str(result)
+    
+    elif tool_name in ("add", "subtract", "divide"):
+        a = tool_input.get("a")
+        b = tool_input.get("b")
+        if a is None or b is None:
+            raise ValueError(f"{tool_name} requires 'a' and 'b' parameters")
+        tool_function = {"add": add, "subtract": subtract, "divide": divide}[tool_name]
+        return str(tool_function(a, b))
+    
     else:
         # Unknown tool - this shouldn't happen if tool definitions are correct
         raise ValueError(f"Unknown tool: {tool_name}")
