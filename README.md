@@ -78,7 +78,10 @@ The app opens at http://localhost:8501.
 └── labs/              # Course labs, each with code + notes.md
     ├── lab-01-first-api-call/
     ├── lab-02-memory/
-    └── lab-03-persona-bot/
+    ├── lab-03-persona-bot/
+    ├── lab-04-pizza-bot/
+    ├── lab-05-reasoning-agent/
+    └── lab-06-voice-bot/
 ```
  
 ## Course labs
@@ -91,15 +94,25 @@ and reflections.
 | [1](labs/lab-01-first-api-call/notes.md) | First API call | Structured system prompt; memory vs. no memory; temperature experiment |
 | [2](labs/lab-02-memory/notes.md) | Memory | Sliding-window `trim_history()`: **77% fewer prompt tokens** at turn 10 |
 | [3](labs/lab-03-persona-bot/notes.md) | Persona bot | Hardened prompt: prompt injection went from broken to blocked |
+| [4](labs/lab-04-pizza-bot/notes.md) | PizzaBot | LLM slot extraction (temperature 0, JSON mode) + `validate()`; the LLM understood 5 of 5 slots in a casual sentence vs. 1 of 5 for regex |
+| [5](labs/lab-05-reasoning-agent/notes.md) | Reasoning agent | Added add/subtract/divide tools to a ReAct loop; **82-test suite** including 10 property-based tests I wrote |
+| [6](labs/lab-06-voice-bot/notes.md) | Voice bot | Timed speech-to-text, LLM and text-to-speech (average 6.1 s of silence; speech-to-text slowest); voice-friendly BloomBot |
  
 ## Notes
  
 - The sales data is **simulated** with a fixed random seed, so the numbers are the same on every run.
 - Built as the final project for STAT 5350, using the course's
   [chatbot labs](https://github.com/iportilla/5350-chatbot).
+## What I learned
+ 
+- **An LLM is stateless.** Memory, rules and cost control all live in my code, not the model.
+- **The LLM understands; my code decides.** Extraction, tool calls and order completion are validated in Python.
+- **Prompts guide, code guarantees.** I caught SalesBot miscalculating totals and fixed it by doing the math in Python.
+- **Measure, don't guess.** Token usage, test counts and latency were all measured, not estimated.
 ## Possible next steps
  
 - Connect to a real data source (CSV upload or a database)
-- Let the bot call Python functions for exact calculations instead of reading tables
+- Let SalesBot call Python tools (as in Lab 5) for any calculation, not just pre-computed totals
+- Add voice input to SalesBot using the Lab 6 pipeline
 - Deploy to Streamlit Community Cloud for a live demo link
  
